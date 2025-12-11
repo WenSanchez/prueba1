@@ -1,0 +1,10 @@
+.wrap {
+  padding: 20px;
+}
+
+.titulo-gestion {
+  font-size: 35px !important;
+  font-weight: 700;
+  color: #2E7D32;
+  margin-bottom: 4px;
+}

@@ -1,0 +1,131 @@
+<div class="wrap">
+<h1 class="titulo-gestion">Gestión de Asignaturas</h1>
+  <p>Lista de asignaturas y opción para importar masivamente dentro del mismo módulo.</p>
+
+
+
+  <div style="margin-top:18px;padding:12px;background:#fff;border-radius:6px">
+    <h3>Importar Asignaturas (CSV / XLSX)</h3>
+    <input type="file" id="filecsv" (change)="onFileChange($event)"
+      accept=".csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+    <button id="btnPreview" class="btn muted" style="background:#2d7a3a;margin-left:8px" (click)="onPreview()">Vista
+      previa</button>
+    <div id="preview" class="preview" *ngIf="previewVisible">
+      <div *ngIf="parsedSheets.length > 1" style="margin-bottom:8px">
+        <span *ngFor="let s of parsedSheets; let i = index" (click)="selectSheet(i)"
+          [style.fontWeight]="i===activeSheetIndex? '700':'400'"
+          style="cursor:pointer;padding:6px 10px;border-radius:4px;margin-right:6px;background:#f3f3f3">{{ s.name ||
+          ('Hoja ' + (i+1)) }}</span>
+      </div>
+      <h4 style="margin-top:12px">Registros detectados para insertar</h4>
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>CÓDIGO</th>
+            <th>ASIGNATURA</th>
+            <th>CRÉDITOS</th>
+            <th>NIVEL</th>
+            <th>PREREQUISITOS</th>
+            <th>CORREQUISITOS</th>
+
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of pagedRecordsToInsert">
+            <td>{{ r.codigo }}</td>
+            <td>{{ r.nombre }}</td>
+            <td>{{ r.creditos }}</td>
+            <td>{{ r.nivel }}</td>
+            <td>{{ getDisplayCodes(r.prerequisito || r.prerequisitos) }}</td>
+            <td>{{ getDisplayCodes(r.correquisito || r.correquisitos) }}</td>
+          </tr>
+          <tr *ngIf="recordsToInsert.length === 0">
+            <td colspan="6">No se detectaron registros válidos para insertar.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="pagination" *ngIf="recordsToInsert.length > pageSize" style="margin-top:8px;">
+        <button class="btn muted" (click)="setPreviewPage(previewPage-1)" [disabled]="previewPage<=1">«</button>
+        <span *ngFor="let p of previewPageNumbers; let i = index" class="ellipsis-wrapper">
+          <ng-container *ngIf="p === '...'; else pageBtn">
+            <span class="ellipsis" style="display:inline-block;padding:8px 12px;margin:0 4px;color:#666">…</span>
+          </ng-container>
+          <ng-template #pageBtn>
+            <button class="btn" [class.active]="p===previewPage" (click)="setPreviewPage(+p)"
+              style="margin-left:6px">{{p}}</button>
+          </ng-template>
+        </span>
+        <button class="btn muted" (click)="setPreviewPage(previewPage+1)" [disabled]="previewPage>=totalPreviewPages"
+          style="margin-left:8px">»</button>
+      </div>
+
+      <div style="margin-top:8px">
+        <button class="btn" (click)="onConfirmImport()" [disabled]="recordsToInsert.length===0">Confirmar
+          importación de todas las asignaturas</button>
+        <button class="btn muted" style="margin-left:8px;background:#777;border-color:#777"
+          (click)="cancelPreview()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+  <form (ngSubmit)="onSubmit()" id="frmAdd">
+    <div class="grid">
+      <div style="flex:1">
+        <label for="search">Buscar (código o nombre)</label>
+        <input id="search" name="search" [(ngModel)]="searchQuery" placeholder="Ingrese código o nombre" />
+      </div>
+    </div>
+    <div style="margin-top:8px">
+      <button class="btn" type="submit" style="margin-right:8px" >Buscar Asignatura</button>
+
+       <button class="btn" (click)="fetchAsignaturas()" [disabled]="loading" type="button">Refrescar
+        <span *ngIf="loading" class="spinner" aria-hidden></span></button>
+     
+    </div>
+  </form>
+  <table id="tbl" style="margin-top:12px">
+    <thead>
+      <tr>
+        <th>Código</th>
+        <th>Nombre</th>
+        <th>Créditos</th>
+        <th>Nivel</th>
+        <th>Prerequisitos</th>
+        <th>Correquisitos</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let a of pagedItems">
+        <td>{{ a.codigo || '' }}</td>
+        <td>{{ a.nombre || '' }}</td>
+        <td>{{ a.creditos || '' }}</td>
+        <td>{{ a.nivel || '' }}</td>
+        <td>{{ getDisplayCodes(a.prerequisito || a.prerequisitos) }}</td>
+        <td>{{ getDisplayCodes(a.correquisito || a.correquisitos) }}</td>
+
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="pagination" *ngIf="items.length > pageSize" style="margin-top:8px">
+    <button class="btn muted" (click)="setItemsPage(itemsPage-1)" [disabled]="itemsPage<=1">«</button>
+    <span *ngFor="let p of itemsPageNumbers; let i = index" class="ellipsis-wrapper">
+      <ng-container *ngIf="p === '...'; else pageBtn2">
+        <span class="ellipsis" style="display:inline-block;padding:8px 12px;margin:0 4px;color:#666">…</span>
+      </ng-container>
+      <ng-template #pageBtn2>
+        <button class="btn" [class.active]="p===itemsPage" (click)="setItemsPage(+p)"
+          style="margin-left:6px">{{p}}</button>
+      </ng-template>
+    </span>
+    <button class="btn muted" (click)="setItemsPage(itemsPage+1)" [disabled]="itemsPage>=totalItemsPages"
+      style="margin-left:8px">»</button>
+  </div>
+
+  <div style="margin-top:18px">
+    <h3>Última importación (filas importadas)</h3>
+    <ul id="importedList" class="preview">
+      <li *ngFor="let it of importedList">{{ it.codigo }} - {{ it.nombre }}</li>
+    </ul>
+  </div>
+</div>

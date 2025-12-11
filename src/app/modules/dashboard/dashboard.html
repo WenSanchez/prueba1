@@ -1,0 +1,132 @@
+<aside id="menu-lateral">
+  <img src="assets/img/logo-poli.jpg" alt="Logo Poli">
+  <ul>
+    <li [class.active]="currentModule==='inicio'"><a (click)="loadModule('inicio')">Inicio</a></li>
+    <li *ngIf="isAdmin" [class.active]="currentModule==='usuarios'"><a (click)="loadModule('usuarios')">Gestión de
+        Usuarios</a></li>
+    <li [class.active]="currentModule==='asignaturas'"><a (click)="loadModule('asignaturas')">Gestión de Asignaturas</a>
+    </li>
+    <li [class.active]="currentModule==='aulas'"><a (click)="loadModule('aulas')">Gestión de Aulas</a></li>
+
+    <li [class.active]="currentModule==='historico'"><a (click)="loadModule('historico')">Análisis Histórico</a></li>
+    <li [class.active]="currentModule==='estimacion'"><a (click)="loadModule('estimacion')">Estimación de Cupos y
+        Distribución de Grupos</a></li>
+
+    <li [class.active]="currentModule==='registro_academico'"><a (click)="loadModule('registro_academico')">Registro
+        Académico</a></li>
+    <li [class.active]="currentModule==='historial'"><a (click)="loadModule('historial')">Historial de Cambios</a></li>
+    <li [class.active]="currentModule==='acerca'"><a (click)="loadModule('acerca')">Acerca de</a></li>
+  </ul>
+</aside>
+
+<main id="main-content">
+  <div id="header">
+    <h1>Bienvenido(a): {{ userName }} ({{ userRole}})</h1>
+    <button id="logout-btn" (click)="logout()">Cerrar sesión</button>
+  </div>
+
+  <section [hidden]="currentModule!=='inicio'">
+    <div id="inicio" class="tarjetas-container">
+      <div *ngIf="isAdmin" class="module-card" role="button" (click)="loadModule('usuarios')">
+        <img src="assets/img/grupos.png" alt="Usuarios" class="card-icon"
+          onerror="this.onerror=null;this.src='assets/img/placeholder.svg'">
+        <h3>Gestión de Usuarios</h3>
+        <p>Administrar usuarios y roles del sistema.</p>
+        <button class="go-module" (click)="$event.stopPropagation(); loadModule('usuarios')">Ir al módulo</button>
+      </div>
+      <div class="module-card" role="button" (click)="loadModule('asignaturas')">
+        <img src="assets/img/asignatura.png" alt="Asignaturas" class="card-icon"
+          onerror="this.onerror=null;this.src='assets/img/placeholder.svg'">
+        <h3>Gestión de Asignaturas</h3>
+        <p>Visualizar e importar asignaturas con sus pre y correquisitos.</p>
+        <button class="go-module" (click)="$event.stopPropagation(); loadModule('asignaturas')">Ir al módulo</button>
+      </div>
+
+
+
+      <div class="module-card" role="button" (click)="loadModule('aulas')">
+        <img src="assets/img/aulas.png" alt="Aulas" class="card-icon"
+          onerror="this.onerror=null;this.src='assets/img/placeholder.svg'">
+        <h3>Gestión de Aulas</h3>
+        <p>Visualizar, registrar, editar y eliminar aulas.</p>
+        <button class="go-module" (click)="$event.stopPropagation(); loadModule('aulas')">Ir al módulo</button>
+      </div>
+
+      <div class="module-card" role="button" (click)="loadModule('historico')">
+        <img src="assets/img/historico.png" alt="Histórico" class="card-icon"
+          onerror="this.onerror=null;this.src='assets/img/placeholder.svg'">
+        <h3>Análisis Histórico</h3>
+        <p>Visualiza indicadores y gráficas interactivas.</p>
+        <button class="go-module" (click)="$event.stopPropagation(); loadModule('historico')">Ir al módulo</button>
+      </div>
+      <div class="module-card" role="button" (click)="loadModule('estimacion')">
+        <img src="assets/img/academico.png" alt="Estimación de Cupos" class="card-icon"
+          onerror="this.onerror=null;this.src='assets/img/placeholder.svg'">
+        <h3>Estimación de Cupos y Distribución de Grupos</h3>
+        <p>Calcular cupos y distribución de grupos con datos históricos.</p>
+        <button class="go-module" (click)="$event.stopPropagation(); loadModule('estimacion')">Ir al módulo</button>
+      </div>
+      <div class="module-card" role="button" (click)="loadModule('registro_academico')">
+        <img src="assets/img/cupos.png" alt="Registro académico" class="card-icon"
+          onerror="this.onerror=null;this.src='assets/img/placeholder.svg'">
+        <h3>Registro académico</h3>
+        <p>Permite exportar la información de aulas, análisis históricos y estimación.</p>
+        <button class="go-module" (click)="$event.stopPropagation(); loadModule('registro_academico')">Ir al
+          módulo</button>
+      </div>
+
+
+
+      <div class="module-card" role="button" (click)="loadModule('historial')">
+        <img src="assets/img/Grup.jpg" alt="Historial de Cambios" class="card-icon"
+          onerror="this.onerror=null;this.src='assets/img/placeholder.svg'">
+        <h3>Historial de Cambios</h3>
+        <p>Consulta el registro de modificaciones realizadas en el sistema.</p>
+        <button class="go-module" (click)="$event.stopPropagation(); loadModule('historial')">Ir al módulo</button>
+      </div>
+
+      <div class="module-card" role="button" (click)="loadModule('acerca')">
+        <img src="assets/img/acerca.jpeg" alt="Acerca de" class="card-icon"
+          onerror="this.onerror=null;this.src='assets/img/placeholder.svg'">
+        <h3>Acerca de</h3>
+        <p><br>© 2025 Politécnico Colombiano Jaime Isaza Cadavid.</p>
+        <button class="go-module" (click)="$event.stopPropagation(); loadModule('acerca')">Ver información</button>
+      </div>
+
+    </div>
+  </section>
+
+  <section *ngIf="isAdmin" [hidden]="currentModule!=='usuarios'">
+    <app-usuarios></app-usuarios>
+  </section>
+
+  <section [hidden]="currentModule!=='asignaturas'">
+    <app-asignaturas></app-asignaturas>
+  </section>
+
+  <section [hidden]="currentModule!=='historico'">
+    <app-historico></app-historico>
+  </section>
+
+  <section [hidden]="currentModule!=='estimacion'">
+    <app-estimacion></app-estimacion>
+  </section>
+
+  <section [hidden]="currentModule!=='aulas'">
+    <app-aulas></app-aulas>
+  </section>
+
+  <section [hidden]="currentModule!=='registro_academico'">
+    <app-registro-academico></app-registro-academico>
+  </section>
+
+  <section [hidden]="currentModule!=='historial'">
+    <app-historial-cambios></app-historial-cambios>
+  </section>
+
+   <section [hidden]="currentModule!=='acerca'">
+    <app-acerca></app-acerca>
+   </section>
+
+  <!-- Agrega secciones similares para los demás módulos -->
+</main>

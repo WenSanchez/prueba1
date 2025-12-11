@@ -1,0 +1,282 @@
+<div class="estimacion-root container">
+	<header class="estimacion-header">
+		<div>
+			<h1 class="titulo-gestion">Estimación de Cupos y Distribución de Grupos</h1>
+			<p class="muted">Calcula cuántos cupos asignar por asignatura o genera estimaciones masivas para un período
+				académico.</p>
+		</div>
+
+	</header>
+
+	<section class="estimacion-form">
+		<div class="mode-toggle">
+			<button [class.active]="estimateMode==='single'" (click)="toggleMode('single')">Por asignatura</button>
+			<button [class.active]="estimateMode==='all'" (click)="toggleMode('all')">Para todas</button>
+		</div>
+		<div *ngIf="estimateMode==='single'" class="card single-mode">
+			<h3>Estimación por asignatura</h3>
+			<div class="row">
+				<h4>Periodo a calcular estimación: {{ periodoSeleccionado }}</h4>
+			</div>
+			<div class="row">
+
+				<div class="col">
+					<label>Asignatura</label>
+					<div class="search-row">
+						<input type="text" placeholder="Buscar por código o nombre" [(ngModel)]="asignaturaFilter"
+							class="full" />
+					</div>
+					<div class="select-count muted">Resultados: {{ filteredAsignaturas.length }}</div>
+					<select [(ngModel)]="asignaturaSeleccionada" (ngModelChange)="onAsignaturaSelected($event)"
+						class="full">
+						<option [ngValue]="null">-- Seleccione --</option>
+						<option *ngFor="let a of filteredAsignaturas" [ngValue]="a">{{ (a.codigo || a.codigo_asignatura)
+							? ( (a.codigo || a.codigo_asignatura) + ' - ' + (a.getDisplayName()) ) : a.getDisplayName()
+							}}</option>
+					</select>
+				</div>
+
+			</div>
+			<div class="row">
+				<div class="col small">
+					<label>Inscritos (prev)</label>
+					<input type="number" [(ngModel)]="inscritosPrev" [disabled]="!inscritosEditable" />
+				</div>
+				<div class="col small">
+					<label>% Crecimiento</label>
+					<input type="number" [(ngModel)]="tasaCrecimiento" disabled />
+				</div>
+				<div class="col small">
+					<label>% Deserción</label>
+					<input type="number" [(ngModel)]="tasaDesercion" disabled />
+				</div>
+				<div class="col small">
+					<label>Tasa reprobación (%)</label>
+					<input type="number" [ngModel]="tasaReprobacion" disabled />
+				</div>
+			</div>
+			<div class="row actions">
+				<button class="primary" (click)="calcularEstimacion()">Calcular Estimación</button>
+						<button type="button" (click)="clearSelection()">Limpiar</button>
+
+			</div>
+		</div>
+
+		<div *ngIf="estimateMode==='all'" class="card all-mode">
+			<h3>Estimación para todas las asignaturas</h3>
+			<div class="row">
+				<h4>Periodo a calcular estimación: {{ periodoSeleccionado }}</h4>
+
+			</div>
+			<div class="row actions">
+				<button class="primary" (click)="calcularEstimacion()">Calcular estimaciones masivas</button>
+			</div>
+		</div>
+	</section>
+
+
+
+	<section *ngIf="showResults" class="estimacion-results card">
+		<h3>Resultados</h3>
+		<div style="display:flex;gap:8px;align-items:center;margin-top:6px;">
+				<button style="margin-bottom: 10px;" class="primary" type="button" (click)="saveAllEstimated()" [disabled]="!estimatedResults || estimatedResults.length===0" *ngIf="estimateMode==='all'">Guardar todas</button>
+				<span class="muted" *ngIf="estimatedResults && estimatedResults.length && estimateMode==='all'">Filas mostradas: {{estimatedResults.length}}</span>
+			</div>
+		<table class="results-table">
+			<thead>
+				<tr>
+					<th>Código</th>
+					<th>Nombre asignatura</th>
+					<th>Cupos sugeridos</th>
+					<th>Aula</th>
+					<th>Capacidad</th>
+					<th>Grupos</th>
+					<th>Recomendación</th>
+					<th>Acciones</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr *ngFor="let r of estimatedResults" [class.ok]="!r.requiereDivision"
+					[class.alerta]="r.requiereDivision">
+					<td>{{r.codigo_asignatura || r.codigo || '-'}}</td>
+					<td>{{ getAsignaturaNombre(r.codigo_asignatura) || r.nombre_asignatura || r.asignatura || r.nombre
+						|| '-'}}</td>
+					<td>
+						<span *ngIf="!r._editing">{{r.cupos || '-'}}</span>
+						<input *ngIf="r._editing" type="number" [(ngModel)]="r.cupos" />
+					</td>
+					<td>
+						<span *ngIf="!r._editing">{{r.aula || '-'}}</span>
+						<select *ngIf="r._editing" [(ngModel)]="r.aula" class="full">
+							<option [ngValue]="''">-- Seleccione aula --</option>
+							<option *ngFor="let a of aulas" [value]="a.nombre">{{a.nombre}} ({{a.capacidad}})</option>
+						</select>
+					</td>
+					<td>
+						<span>{{ getAulaCapacidad(r.aula) || r.capacidad || '-' }}</span>
+					</td>
+					<td>
+						<span *ngIf="!r._editing">{{r.grupos || '-'}}</span>
+						<input *ngIf="r._editing" type="number" [(ngModel)]="r.grupos" />
+					</td>
+					<td>{{r.mensaje || (r.requiereDivision ? ('Esta asignatura supera todas las aulas → Se proponen ' +
+						(r.grupos || '-') + ' grupos.') : ('Aula sugerida: ' + (r.aula || '-') + ' (' + (r.capacidad ||
+						'-') + ' estudiantes)'))}}</td>
+					<td class="actions-col">
+						<!-- Edit icon button -->
+						<button class="icon-btn" type="button" title="Editar" aria-label="Editar"
+							(click)="startEditRow(r)">
+							<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+								stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<path d="M12 20h9" />
+								<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+							</svg>
+						</button>
+
+						<!-- Save icon button -->
+						<button class="icon-btn" type="button" title="Guardar" aria-label="Guardar"
+							(click)="saveRowEstimacion(r)">
+							<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+								stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<path d="M19 21H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11l5 5v10a2 2 0 0 1-2 2z" />
+								<polyline points="17 21 17 13 7 13 7 21" />
+								<polyline points="7 3 7 8 15 8" />
+							</svg>
+						</button>
+
+						<button *ngIf="r._editing" class="icon-btn" type="button" title="Cancelar" aria-label="Cancelar"
+							(click)="cancelEditRow(r)">
+							<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+								stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<circle cx="12" cy="12" r="10"></circle>
+								<line x1="15" y1="9" x2="9" y2="15"></line>
+								<line x1="9" y1="9" x2="15" y2="15"></line>
+							</svg>
+						</button>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</section>
+
+	<!-- Tabla inferior: estimaciones persistidas en BD -->
+	<section *ngIf="estimaciones && estimaciones.length" class="estimacion-cart card">
+		<div class="cart-header" style="display:flex;align-items:center; margin-bottom: 10px;">
+			<h3 style="margin:0">Estimaciones guardadas</h3>
+			<button class="primary" type="button" title="Actualizar estimaciones" (click)="loadEstimaciones()"
+				style="margin-left:12px">
+				<!-- refresh icon -->
+				<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+					stroke-linecap="round" stroke-linejoin="round">
+					<polyline points="23 4 23 10 17 10"></polyline>
+					<polyline points="1 20 1 14 7 14"></polyline>
+					<path d="M3.51 9a9 9 0 0 1 14.36-3.36L23 10"></path>
+					<path d="M20.49 15a9 9 0 0 1-14.36 3.36L1 14"></path>
+				</svg>
+				Actualizar
+			</button>
+		</div>
+		<div class="cart-table">
+			<table class="results-table">
+				<thead>
+					<tr>
+						<th>Código</th>
+						<th>Nombre asignatura</th>
+						<th>Año</th>
+						<th>Periodo</th>
+						<th>Cupos</th>
+						<th>Aula</th>
+						<th>Capacidad</th>
+						<th>Grupos</th>
+						<th>Acciones</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr *ngFor="let r of pagedEstimaciones">
+						<td>{{r.codigo_asignatura || r.codigo || '-'}}</td>
+						<td>{{ getAsignaturaNombre(r.codigo_asignatura) || r.nombre_asignatura || r.asignatura ||
+							r.nombre || '-'}}</td>
+						<td>
+							<span *ngIf="!r._editing">{{r.anio || '-'}}</span>
+							<input *ngIf="r._editing" type="number" [(ngModel)]="r.anio" />
+						</td>
+						<td>
+							<span *ngIf="!r._editing">{{r.periodo || '-'}}</span>
+							<input *ngIf="r._editing" type="text" [(ngModel)]="r.periodo" />
+						</td>
+						<td>
+							<span *ngIf="!r._editing">{{r.cupos_calculados || r.cupos || '-'}}</span>
+							<input *ngIf="r._editing" type="number" [(ngModel)]="r.cupos_calculados" />
+						</td>
+						<td>
+							<span *ngIf="!r._editing">{{r.aula || '-'}}</span>
+							<select *ngIf="r._editing" [(ngModel)]="r.aula" class="full">
+								<option [ngValue]="''">-- Seleccione aula --</option>
+								<option *ngFor="let a of aulas" [value]="a.nombre">{{a.nombre}} ({{a.capacidad}})
+								</option>
+							</select>
+						</td>
+						<td>
+							<span>{{ getAulaCapacidad(r.aula) || r.capacidad || '-' }}</span>
+						</td>
+						<td>
+							<span *ngIf="!r._editing">{{r.cantidad_grupos || '-'}}</span>
+							<input *ngIf="r._editing" type="number" [(ngModel)]="r.cantidad_grupos" />
+						</td>
+						<td class="actions-col">
+							<button class="icon-btn" type="button" title="Editar" aria-label="Editar"
+								(click)="startEditRow(r)">
+								<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<path d="M12 20h9" />
+									<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+								</svg>
+							</button>
+							<button class="icon-btn" type="button" title="Guardar" aria-label="Guardar"
+								[disabled]="!r._editing" (click)="editRowEstimacion(r)">
+								<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<path d="M19 21H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11l5 5v10a2 2 0 0 1-2 2z" />
+									<polyline points="17 21 17 13 7 13 7 21" />
+									<polyline points="7 3 7 8 15 8" />
+								</svg>
+							</button>
+							<button *ngIf="r._editing" class="icon-btn" type="button" title="Cancelar"
+								aria-label="Cancelar" (click)="cancelEditRow(r)">
+								<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="15" y1="9" x2="9" y2="15"></line>
+									<line x1="9" y1="9" x2="15" y2="15"></line>
+								</svg>
+							</button>
+							<button *ngIf="!r._editing" class="icon-btn" type="button" title="Eliminar"
+								aria-label="Eliminar" (click)="deleteEstimation(r)" style="color: red;">
+								<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<polyline points="3 6 5 6 21 6"></polyline>
+									<path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+									<path d="M10 11v6"></path>
+									<path d="M14 11v6"></path>
+								</svg>
+							</button>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+				<div class="pagination" *ngIf="estimaciones.length > pageSize" style="margin-top:8px">
+					<button class="btn muted" (click)="setEstimacionesPage(estimacionesPage-1)" [disabled]="estimacionesPage<=1">«</button>
+					<span *ngFor="let p of estimacionesPageNumbers; let i = index" class="ellipsis-wrapper">
+						<ng-container *ngIf="p === '...'; else pageBtnEst">
+							<span class="ellipsis" style="display:inline-block;padding:8px 12px;margin:0 4px;color:#666">…</span>
+						</ng-container>
+						<ng-template #pageBtnEst>
+							<button class="btn" [class.active]="p===estimacionesPage" (click)="setEstimacionesPage(+p)" style="margin-left:6px">{{p}}</button>
+						</ng-template>
+					</span>
+					<button class="btn muted" (click)="setEstimacionesPage(estimacionesPage+1)" [disabled]="estimacionesPage>=totalEstimacionesPages" style="margin-left:8px">»</button>
+				</div>
+	</section>
+
+</div>

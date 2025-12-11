@@ -1,0 +1,153 @@
+.wrap {
+    max-width: 1100px;
+    margin: 16px auto;
+    padding: 12px;
+    background: #fff;
+    border-radius: 6px
+}
+
+
+.titulo-gestion {
+  font-size: 35px !important;
+  font-weight: 700;
+  color: #2E7D32;
+  margin-bottom: 4px;
+}
+
+.search-form .row {
+    display: flex;
+    gap: 12px;
+    align-items: end
+}
+
+.search-form label {
+    display: flex;
+    flex-direction: column;
+}
+
+.tbl {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px
+}
+
+.tbl th,
+.tbl td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #eee;
+    text-align: left
+}
+.charts {
+    display: flex;
+    gap: 24px;
+    margin-top: 18px
+}
+
+.results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.results-header h2 {
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+@media (max-width: 600px) {
+    .results-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+}
+
+.pie,
+.bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.pie .legend {
+    margin-top: 10px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap
+}
+
+.pie .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    padding: 4px 6px;
+    border-radius: 4px
+}
+
+.pie .legend-item .swatch {
+    width: 14px;
+    height: 14px;
+    display: inline-block;
+    border-radius: 3px;
+    border: 1px solid rgba(0, 0, 0, 0.08)
+}
+
+.pie .legend-item .lbl {
+    font-size: 13px;
+    color: #333
+}
+
+.pie .legend-item .pct {
+    font-size: 12px;
+    color: #666;
+    margin-left: 4px
+}
+
+@media (max-width:800px) {
+    .search-form .row {
+        flex-direction: column
+    }
+
+    .charts {
+        flex-direction: column
+    }
+}
+
+.bar-legend {
+    margin-top: 10px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.bar-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    padding: 4px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+.bar-legend-item .swatch {
+    width: 14px;
+    height: 14px;
+    display: inline-block;
+    border-radius: 3px;
+    border: 1px solid rgba(0,0,0,0.15);
+}
+
+.bar-legend-item .lbl {
+    font-size: 13px;
+    color: #222;
+}
+
+.bar-legend-item .val {
+    font-size: 12px;
+    color: #555;
+}

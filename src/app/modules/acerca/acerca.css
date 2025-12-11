@@ -1,0 +1,39 @@
+.titulo-acerca {
+  font-size: 35px;
+  font-weight: bold;
+  color: #2E7D32;
+  margin: 20px 0 10px 20px;
+}
+
+.acerca-container {
+  max-width: 900px;
+  background: #fff;
+  padding: 25px;
+  margin: 10px auto 40px auto;
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: justify;
+  box-shadow: 0px 3px 10px rgba(0,0,0,0.12);
+}
+
+.acerca-container ul {
+  margin-left: 25px;
+}
+
+.separador {
+  margin: 25px auto 10px auto;
+  border: 0;
+  border-top: 1px solid #bcbcbc;
+  width: 80%;
+}
+
+.creditos {
+  font-size: 14px;
+  margin-top: 15px;
+  line-height: 1.5;
+}
+
+.creditos strong {
+  color: #2E7D32;
+}

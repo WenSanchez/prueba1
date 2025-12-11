@@ -1,0 +1,167 @@
+<div class="wrap">
+<h1 class="titulo-gestion">Análisis Histórico</h1>
+
+    <div class="imports" style="display:flex;gap:16px;flex-wrap:wrap;margin-top:8px">
+        <div class="import-section"
+            style="min-width:220px;padding:8px;background:#fff;border-radius:6px;border:1px solid #eee">
+            <h4 style="margin:0 0 8px 0">Importar archivo histórico</h4>
+            <input id="importFile" type="file" accept=".csv,.xlsx,.xls" (change)="onImportFile(importTipo,$event)" />
+
+
+            <label for="importPeriodo" style="margin-left:8px">Periodo</label>
+            <select id="importPeriodo" [(ngModel)]="importPeriodo" name="importPeriodo" style="margin-left:8px">
+                <option *ngFor="let p of importPeriodOptions" [value]="p.value">{{ p.label }}</option>
+            </select>
+
+            <label for="importTipo" style="margin-left:8px">Tipo de archivo</label>
+            <select id="importTipo" [(ngModel)]="importTipo" name="importTipo" (focus)="selectOpen = true" (blur)="selectOpen = false" style="margin-left:8px">
+                <option value="aprobados">Aprobados</option>
+                <option value="reprobados">Reprobados</option>
+                <option value="cancelaciones">Cancelaciones</option>
+                <option value="cancelaciones">Reingresos</option> 
+                <option value="cancelaciones">Transferencia Interna</option>
+                <option value="cancelaciones">Transferencia Externa</option>  
+
+            </select>
+            <div *ngIf="notice" class="import-notice" style="margin-top:8px;color:#155724;background:#d4edda;padding:6px;border-radius:4px">{{ notice }}</div>
+
+            <div style="margin-top:8px">
+                <button class="btn" type="button" (click)="processImportFile(importTipo)">Importar</button>
+                <button class="btn muted" type="button" (click)="cancelImport()"
+                    style="margin-left:8px">Cancelar</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row" style="display: flex;">
+        <label>
+            Código de asignatura
+            <input [(ngModel)]="query" name="query" placeholder="Código" />
+        </label>
+
+        <label>
+            Periodo
+            <select [(ngModel)]="periodo" name="periodo">
+                <option value="">Todos</option>
+                <option *ngFor="let p of periodOptions" [value]="p.value">{{ p.label }}</option>
+            </select>
+        </label>
+    </div>
+    <div class="actions">
+        <button type="submit" (click)="onSearch()">Buscar</button>
+        <button type="button" (click)="clear()" style="margin-left: 8px;">Limpiar</button>
+    </div>
+    <div *ngIf="loading">Cargando...</div>
+
+    <div *ngIf="!loading">
+        <!-- Charts shown only after a search -->
+        <div *ngIf="showCharts" class="charts">
+            <div class="pie">
+                <h3>Distribución Aprobados / Reprobados / Cancelaciones</h3>
+                <svg viewBox="0 0 200 200" width="300" height="300">
+                    <g transform="translate(100,100)">
+                        <ng-container *ngIf="pieData && pieData.length">
+                            <ng-container *ngFor="let slice of pieData; let i = index">
+                                <path [attr.d]="calcArcPath(i)" [attr.fill]="pieColor(i)" stroke="#fff"
+                                    stroke-width="1"></path>
+                                <text *ngIf="pieData && pieData.length" [attr.x]="calcArcLabelPos(i).x"
+                                    [attr.y]="calcArcLabelPos(i).y" text-anchor="middle" fill="#fff" font-size="10">{{
+                                    percentFor(i) }}</text>
+                            </ng-container>
+                        </ng-container>
+                    </g>
+                </svg>
+
+                <div class="legend" *ngIf="pieData && pieData.length">
+                    <div class="legend-item" *ngFor="let s of pieData; let i = index">
+                        <span class="swatch" [style.background]="pieColor(i)"></span>
+                        <span class="lbl">{{ s.label }}</span>
+                        <span class="pct">{{ percentFor(i) }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bar">
+                <h3>Especiales / Transferencias / Reingresos / Atrasados</h3>
+                <div class="bar-inner">
+                    <svg viewBox="0 0 500 300" width="500" height="300">
+                        <!-- increased top padding so tall bars and their labels don't get clipped -->
+                        <g transform="translate(40,30)">
+                            <ng-container *ngIf="barData && barData.length">
+                                <ng-container *ngFor="let b of barData; let i = index">
+                                    <rect [attr.x]="i*80" [attr.y]="calcBarY(b.value)" [attr.width]="40"
+                                        [attr.height]="calcBarH(b.value)" [attr.fill]="barColor(i)"></rect>
+                                    <text class="bar-value" [attr.x]="i*80+20" [attr.y]="calcBarY(b.value)-6"
+                                        text-anchor="middle">{{ b.value }}</text>
+                                </ng-container>
+                            </ng-container>
+                        </g>
+                    </svg>
+
+                    <div class="bar-legend" *ngIf="barData && barData.length">
+                        <div class="bar-legend-item" *ngFor="let b of barData; let i = index">
+                            <span class="swatch" [style.background]="barColor(i)"></span>
+                            <span class="lbl">{{ b.label }}</span>
+                            <span class="val">{{ b.value }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="results-header">
+            <h2>Tabla de resultados</h2>
+            <button class="btn" type="button" (click)="loadAll()" title="Refrescar tabla">🔄 Refrescar</button>
+        </div>
+        <table class="tbl">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Año</th>
+                    <th>Periodo</th>
+                    <th>Matriculados</th>
+                    <th>Aprobados</th>
+                    <th>Reprobados</th>
+                    <th>Cancelaciones</th>
+                    <th>Reingresos</th>
+                    <th>Transf. Int.</th>
+                    <th>Transf. Ext.</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let r of pagedFiltered">
+                    <td>{{ r.codigo_asignatura }}</td>
+                    <td>{{ r.anio }}</td>
+                    <td>{{ r.periodo }}</td>
+                    <td>{{ r.matriculados }}</td>
+                    <td>{{ r.aprobados }}</td>
+                    <td>{{ r.reprobados }}</td>
+                    <td>{{ r.cancelaciones }}</td>
+                    <td>{{ r.reingresos }}</td>
+                    <td>{{ r.transferencia_interna }}</td>
+                    <td>{{ r.transferencia_externa }}</td>
+                </tr>
+                <tr *ngIf="filtered.length === 0">
+                    <td colspan="10">No hay resultados</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="pagination" *ngIf="filtered.length > pageSize" style="margin-top:8px;">
+            <button class="btn muted" (click)="setItemsPage(itemsPage-1)" [disabled]="itemsPage<=1">«</button>
+            <span *ngFor="let p of itemsPageNumbers">
+                <ng-container *ngIf="p === '...'; else pageBtn">
+                    <span class="ellipsis">…</span>
+                </ng-container>
+                <ng-template #pageBtn>
+                    <button class="btn" [class.active]="p===itemsPage" (click)="setItemsPage(+p)"
+                        style="margin-left:6px">{{p}}</button>
+                </ng-template>
+            </span>
+            <button class="btn muted" (click)="setItemsPage(itemsPage+1)" [disabled]="itemsPage>=totalItemsPages"
+                style="margin-left:8px">»</button>
+        </div>
+
+    </div>
+</div>

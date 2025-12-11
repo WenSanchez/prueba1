@@ -1,0 +1,36 @@
+<div class="wrap">
+  <h1 class="titulo-gestion">Historial de Cambios</h1>
+
+  <div style="margin-bottom: 16px;">
+    <button 
+      (click)="eliminarRegistrosAntiguos()" 
+      style="background:#2E7D32; color:white; padding:8px 16px; border:none; border-radius:4px; cursor:pointer;">
+      Limpiar registros antiguos (>30 días)
+    </button>
+  </div>
+
+  <section style="margin-top:16px; border:1px solid #eee; padding:12px; border-radius:6px;">
+    <table style="width:100%; border-collapse:collapse;">
+      <thead>
+        <tr style="background:#f5f5f5;">
+          <th style="padding:10px; text-align:left; border-bottom:1px solid #ddd;">Usuario</th>
+          <th style="padding:10px; text-align:left; border-bottom:1px solid #ddd;">Fecha</th>
+          <th style="padding:10px; text-align:left; border-bottom:1px solid #ddd;">Hora</th>
+          <th style="padding:10px; text-align:left; border-bottom:1px solid #ddd;">Descripción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of historial">
+          <td style="padding:10px; border-bottom:1px solid #eee;">{{ item.usuario }}</td>
+          <td style="padding:10px; border-bottom:1px solid #eee;">{{ item.fecha | date:'dd/MM/yyyy' }}</td>
+          <td style="padding:10px; border-bottom:1px solid #eee;">{{ item.fecha | date:'HH:mm:ss' }}</td>
+          <td style="padding:10px; border-bottom:1px solid #eee;">{{ item.descripcion }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p *ngIf="historial.length === 0" style="text-align:center; color:#888;">
+      No hay registros en el historial
+    </p>
+  </section>
+</div>
