@@ -10,6 +10,9 @@
     "test": "ng test",
     "serve:ssr:frontend": "node dist/frontend/server/server.mjs"
   },
+  "engines":{
+    "node": "20"
+  },
   "prettier": {
     "printWidth": 100,
     "singleQuote": true,
